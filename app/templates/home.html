@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Home — Khushiness{% endblock %}
+{% block content %}
+
+<div class="hero-window fade-in">
+  <div class="frame-cross"></div>
+  {% if days_together is not none %}
+    <div class="countdown">Day {{ days_together }}</div>
+    <div class="countdown-label">since {{ couple.anniversary_date }} · {{ couple.name }}</div>
+  {% else %}
+    <div class="countdown" style="font-size:1.6rem;">Set your anniversary date</div>
+    <form method="post" action="/anniversary" style="margin-top:14px; max-width:280px;">
+      <input type="date" name="anniversary_date" required style="margin-bottom:10px;">
+      <button class="btn primary small" type="submit">Start the countdown</button>
+    </form>
+  {% endif %}
+
+  <div class="ai-note">
+    <span class="tag"><svg class="icon"><use href="#icon-sparkle"/></svg> A note for today</span>
+    {{ ai_note }}
+  </div>
+
+  <form method="post" action="/mood" class="mood-row">
+    {% for m in moods %}
+    <button class="mood-btn" type="submit" name="mood" value="{{ m }}" title="Log mood">{{ m }}</button>
+    {% endfor %}
+  </form>
+  {% if todays_moods %}
+  <div style="margin-top:10px; font-size:.8rem; opacity:.75;">
+    Today so far: {% for tm in todays_moods %}{{ tm.mood }} {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-title">Rooms</div>
+<div class="hallway-facade fade-in">
+  <div class="hallway-floor"></div>
+  <div class="doors-row">
+    <a class="door" href="/journal" aria-label="Journal">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-book"/></svg><span class="door-name">Journal</span></span>
+    </a>
+    <a class="door" href="/map" aria-label="Memory Map">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-map"/></svg><span class="door-name">Memory Map</span></span>
+    </a>
+    <a class="door" href="/challenges" aria-label="Challenges and Bucket List">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-target"/></svg><span class="door-name">Challenges</span></span>
+    </a>
+    <a class="door" href="/letters" aria-label="Open When Letters">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-mail"/></svg><span class="door-name">Open When...</span></span>
+    </a>
+    <a class="door" href="/assistant" aria-label="Assistant">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-bot"/></svg><span class="door-name">Assistant</span></span>
+    </a>
+    <a class="door" href="/surprises" aria-label="Surprises">
+      <span class="door-glow"></span>
+      <span class="door-knob"></span>
+      <span class="door-plate"><svg class="icon door-icon"><use href="#icon-gift"/></svg><span class="door-name">Surprises</span></span>
+    </a>
+  </div>
+</div>
+{% endblock %}

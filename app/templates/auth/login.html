@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Welcome back — Khushiness{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card fade-in">
+    <h1 class="display">Welcome back 💛</h1>
+    <p class="auth-sub">Your home missed you.</p>
+    {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+      <button class="btn primary" type="submit" style="width:100%; justify-content:center;">Log in</button>
+    </form>
+    <div class="auth-switch">New here? <a href="/register">Move in</a></div>
+  </div>
+</div>
+{% endblock %}

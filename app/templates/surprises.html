@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Surprises — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Room</span>
+    <h1 class="room-title"><svg class="icon"><use href="#icon-gift"/></svg> Weekly Surprises</h1>
+    <p class="room-sub">Ask the assistant for a fresh idea, grounded in what you two actually like.</p>
+  </div>
+
+  <div class="two-col" style="grid-template-columns: 1fr; gap:10px; margin-bottom:22px;">
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+      <form method="post" action="/surprises/generate">
+        <button class="btn primary" type="submit"><svg class="icon"><use href="#icon-sparkle"/></svg> Generate 3 new ideas</button>
+      </form>
+      <div x-data="{ adding: false }">
+        <button class="btn ghost" type="button" @click="adding = !adding"><svg class="icon"><use href="#icon-plus"/></svg> Add your own idea</button>
+        <div class="card edit-panel" x-show="adding" x-cloak x-transition style="border-top:none; margin-top:10px; max-width:420px;">
+          <form method="post" action="/surprises/manual">
+            <label>Idea</label>
+            <input name="title" required placeholder="Picnic at sunset, no phones allowed">
+            <label>Details (optional)</label>
+            <textarea name="description"></textarea>
+            <div class="form-actions">
+              <button class="btn primary small" type="submit">Add it</button>
+              <button class="btn ghost small" type="button" @click="adding = false">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if ideas %}
+  <div class="grid grid-3">
+    {% for i in ideas %}
+    <div class="card" x-data="{ editing: false }" style="{% if i.is_used %}opacity:.6;{% endif %}">
+      <div class="card-row">
+        <span class="pill {{ 'gold' if i.source == 'ai' else 'rose' }}">{{ i.source }}</span>
+        <div class="card-actions">
+          <button type="button" class="icon-btn" title="Edit" @click="editing = !editing"><svg class="icon"><use href="#icon-edit"/></svg></button>
+          <form method="post" action="/surprises/{{ i.id }}/delete" onsubmit="return confirm('Delete this idea?')">
+            <button class="icon-btn danger" type="submit" title="Delete"><svg class="icon"><use href="#icon-trash"/></svg></button>
+          </form>
+        </div>
+      </div>
+      <div class="card-title" style="margin-top:10px;">{{ i.title }}</div>
+      {% if i.description %}<div class="card-body">{{ i.description }}</div>{% endif %}
+      <form method="post" action="/surprises/{{ i.id }}/use" style="margin-top:12px;">
+        <button class="btn small ghost" type="submit">
+          <svg class="icon"><use href="#{{ 'icon-circle' if i.is_used else 'icon-check' }}"/></svg>
+          {{ 'Mark not done' if i.is_used else 'Mark as done' }}
+        </button>
+      </form>
+
+      <div class="edit-panel" x-show="editing" x-cloak x-transition>
+        <form method="post" action="/surprises/{{ i.id }}/edit">
+          <label>Idea</label>
+          <input name="title" required value="{{ i.title }}">
+          <label>Details</label>
+          <textarea name="description">{{ i.description or '' }}</textarea>
+          <div class="form-actions">
+            <button class="btn primary small" type="submit">Save changes</button>
+            <button class="btn ghost small" type="button" @click="editing = false">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><svg class="icon"><use href="#icon-gift"/></svg>No ideas yet — generate your first batch above.</div>
+  {% endif %}
+</div>
+{% endblock %}

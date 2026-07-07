@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Challenges — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Room</span>
+    <h1 class="room-title"><svg class="icon"><use href="#icon-target"/></svg> Challenges &amp; Bucket List</h1>
+    <p class="room-sub">Small dares for this week, big dreams for someday.</p>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="section-title" style="margin-top:0;">This week's challenges</div>
+      {% if challenges %}
+      <div class="grid" style="gap:10px;">
+        {% for c in challenges %}
+        <div class="card" x-data="{ editing: false }" style="display:flex; align-items:flex-start; gap:12px;">
+          <form method="post" action="/challenges/{{ c.id }}/toggle">
+            <button class="icon-btn {% if c.is_completed %}primary{% endif %}" type="submit" title="{{ 'Mark not done' if c.is_completed else 'Mark done' }}">
+              <svg class="icon"><use href="#{{ 'icon-check' if c.is_completed else 'icon-circle' }}"/></svg>
+            </button>
+          </form>
+          <div style="flex:1; min-width:0;">
+            <div class="card-row">
+              <div class="card-title" style="{% if c.is_completed %}text-decoration:line-through; opacity:.55;{% endif %}">{{ c.title }}</div>
+              <div class="card-actions">
+                <button type="button" class="icon-btn" title="Edit" @click="editing = !editing"><svg class="icon"><use href="#icon-edit"/></svg></button>
+                <form method="post" action="/challenges/{{ c.id }}/delete" onsubmit="return confirm('Delete this challenge?')">
+                  <button class="icon-btn danger" type="submit" title="Delete"><svg class="icon"><use href="#icon-trash"/></svg></button>
+                </form>
+              </div>
+            </div>
+            {% if c.description %}<div class="card-body">{{ c.description }}</div>{% endif %}
+            <div class="edit-panel" x-show="editing" x-cloak x-transition>
+              <form method="post" action="/challenges/{{ c.id }}/edit">
+                <label>Title</label>
+                <input name="title" required value="{{ c.title }}">
+                <label>Details</label>
+                <textarea name="description">{{ c.description or '' }}</textarea>
+                <div class="form-actions">
+                  <button class="btn primary small" type="submit">Save changes</button>
+                  <button class="btn ghost small" type="button" @click="editing = false">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><svg class="icon"><use href="#icon-target"/></svg>No challenges yet.</div>
+      {% endif %}
+
+      <div class="section-title">Bucket list</div>
+      {% if bucket %}
+      <div class="grid" style="gap:10px;">
+        {% for b in bucket %}
+        <div class="card" x-data="{ editing: false }" style="display:flex; align-items:flex-start; gap:12px;">
+          <form method="post" action="/challenges/{{ b.id }}/toggle">
+            <button class="icon-btn {% if b.is_completed %}primary{% endif %}" type="submit" title="{{ 'Mark not done' if b.is_completed else 'Mark done' }}">
+              <svg class="icon"><use href="#{{ 'icon-check' if b.is_completed else 'icon-circle' }}"/></svg>
+            </button>
+          </form>
+          <div style="flex:1; min-width:0;">
+            <div class="card-row">
+              <div class="card-title" style="{% if b.is_completed %}text-decoration:line-through; opacity:.55;{% endif %}">{{ b.title }}</div>
+              <div class="card-actions">
+                <button type="button" class="icon-btn" title="Edit" @click="editing = !editing"><svg class="icon"><use href="#icon-edit"/></svg></button>
+                <form method="post" action="/challenges/{{ b.id }}/delete" onsubmit="return confirm('Delete this dream?')">
+                  <button class="icon-btn danger" type="submit" title="Delete"><svg class="icon"><use href="#icon-trash"/></svg></button>
+                </form>
+              </div>
+            </div>
+            {% if b.description %}<div class="card-body">{{ b.description }}</div>{% endif %}
+            <div class="edit-panel" x-show="editing" x-cloak x-transition>
+              <form method="post" action="/challenges/{{ b.id }}/edit">
+                <label>Title</label>
+                <input name="title" required value="{{ b.title }}">
+                <label>Details</label>
+                <textarea name="description">{{ b.description or '' }}</textarea>
+                <div class="form-actions">
+                  <button class="btn primary small" type="submit">Save changes</button>
+                  <button class="btn ghost small" type="button" @click="editing = false">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><svg class="icon"><use href="#icon-sparkle"/></svg>No dreams listed yet.</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Add something</div>
+        <form method="post" action="/challenges">
+          <label for="kind">Type</label>
+          <select id="kind" name="kind">
+            <option value="challenge">This week's challenge</option>
+            <option value="bucket">Bucket list dream</option>
+          </select>
+          <label for="title">Title</label>
+          <input id="title" name="title" required placeholder="Cook a new cuisine together">
+          <label for="description">Details (optional)</label>
+          <textarea id="description" name="description"></textarea>
+          <button class="btn primary" type="submit"><svg class="icon"><use href="#icon-plus"/></svg> Add it</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

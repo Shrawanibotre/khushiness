@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Open When... — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Room</span>
+    <h1 class="room-title"><svg class="icon"><use href="#icon-mail"/></svg> Open When...</h1>
+    <p class="room-sub">Write a letter for a future moment. It stays sealed until you choose to open it.</p>
+  </div>
+
+  <div class="two-col">
+    <div>
+      {% if letters %}
+      <div class="grid grid-2">
+        {% for l in letters %}
+        <div class="card letter-card" x-data="{ editing: false }">
+          <div class="card-row">
+            <div class="letter-seal"><svg class="icon"><use href="#{{ 'icon-lock' if l.is_sealed else 'icon-unlock' }}"/></svg> {{ 'Sealed' if l.is_sealed else 'Opened ' + l.opened_at.strftime('%b %d') }}</div>
+            <div class="card-actions">
+              <button type="button" class="icon-btn" title="Edit" @click="editing = !editing"><svg class="icon"><use href="#icon-edit"/></svg></button>
+              <form method="post" action="/letters/{{ l.id }}/delete" onsubmit="return confirm('Delete this letter?')">
+                <button class="icon-btn danger" type="submit" title="Delete"><svg class="icon"><use href="#icon-trash"/></svg></button>
+              </form>
+            </div>
+          </div>
+          <div class="card-title" style="margin-top:6px;">{{ l.trigger_label }}</div>
+          {% if l.is_sealed %}
+          <form method="post" action="/letters/{{ l.id }}/open" style="margin-top:12px;">
+            <button class="btn primary small" type="submit"><svg class="icon"><use href="#icon-unlock"/></svg> Open this letter</button>
+          </form>
+          {% else %}
+          <div class="letter-body">{{ l.body }}</div>
+          {% endif %}
+
+          <div class="edit-panel" x-show="editing" x-cloak x-transition>
+            <form method="post" action="/letters/{{ l.id }}/edit">
+              <label>Open when...</label>
+              <input name="trigger_label" required value="{{ l.trigger_label }}">
+              <label>Your letter</label>
+              <textarea name="body" required style="min-height:140px;">{{ l.body }}</textarea>
+              <div class="form-actions">
+                <button class="btn primary small" type="submit">Save changes</button>
+                <button class="btn ghost small" type="button" @click="editing = false">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><svg class="icon"><use href="#icon-mail"/></svg>No letters yet. Write one for a rainy day →</div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Write a letter</div>
+        <form method="post" action="/letters">
+          <label for="trigger_label">Open when...</label>
+          <input id="trigger_label" name="trigger_label" required placeholder="...you're missing me">
+          <label for="body">Your letter</label>
+          <textarea id="body" name="body" required style="min-height:160px;"></textarea>
+          <button class="btn primary" type="submit"><svg class="icon"><use href="#icon-lock"/></svg> Seal it</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Journal — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Room</span>
+    <h1 class="room-title"><svg class="icon"><use href="#icon-book"/></svg> Journal</h1>
+    <p class="room-sub">Write what today felt like. The assistant reads these to remember your story.</p>
+  </div>
+
+  <div class="two-col">
+    <div>
+      {% if entries %}
+      <div class="grid" style="gap:14px;">
+        {% for e in entries %}
+        <div class="card" x-data="{ editing: false }">
+          <div class="card-row">
+            <div class="card-meta">{{ e.created_at.strftime('%b %d, %Y · %I:%M %p') }}</div>
+            <div class="card-actions">
+              <button type="button" class="icon-btn" title="Edit" @click="editing = !editing"><svg class="icon"><use href="#icon-edit"/></svg></button>
+              <form method="post" action="/journal/{{ e.id }}/delete" onsubmit="return confirm('Delete this entry?')">
+                <button class="icon-btn danger" type="submit" title="Delete"><svg class="icon"><use href="#icon-trash"/></svg></button>
+              </form>
+            </div>
+          </div>
+          <div class="card-title">{{ e.title }}</div>
+          <div class="card-body">{{ e.body }}</div>
+          {% if e.ai_summary %}
+          <div style="margin-top:10px; font-size:.8rem; color: var(--rose); display:flex; align-items:center; gap:6px;"><svg class="icon"><use href="#icon-sparkle"/></svg> {{ e.ai_summary }}</div>
+          {% endif %}
+
+          <div class="edit-panel" x-show="editing" x-cloak x-transition>
+            <form method="post" action="/journal/{{ e.id }}/edit">
+              <label>Title</label>
+              <input name="title" required value="{{ e.title }}">
+              <label>What happened?</label>
+              <textarea name="body" required>{{ e.body }}</textarea>
+              <div class="form-actions">
+                <button class="btn primary small" type="submit">Save changes</button>
+                <button class="btn ghost small" type="button" @click="editing = false">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><svg class="icon"><use href="#icon-book"/></svg>No entries yet. Write your first one →</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">New entry</div>
+        <form method="post" action="/journal">
+          <label for="title">Title</label>
+          <input id="title" name="title" required placeholder="Sunday morning">
+          <label for="body">What happened?</label>
+          <textarea id="body" name="body" required placeholder="Tell the story..."></textarea>
+          <button class="btn primary" type="submit">Save entry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

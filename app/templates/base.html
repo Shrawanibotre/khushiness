@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Khushiness{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- These two script tags are the only "JS" in the project: pre-built libraries
+       driven entirely by HTML attributes below - you never write JS by hand. -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body>
+  {% include "partials/icons.html" %}
+  <div class="sky-stars"></div>
+  <div class="shell">
+    {% if user %}
+    <div class="topbar">
+      <div class="brand"><span class="lamp"></span> {{ app_name }}</div>
+      <nav class="hallway">
+        <a class="door-link {% if request.url.path == '/' %}active{% endif %}" href="/"><svg class="icon"><use href="#icon-home"/></svg> Home</a>
+        <a class="door-link {% if request.url.path == '/journal' %}active{% endif %}" href="/journal"><svg class="icon"><use href="#icon-book"/></svg> Journal</a>
+        <a class="door-link {% if request.url.path == '/map' %}active{% endif %}" href="/map"><svg class="icon"><use href="#icon-map"/></svg> Map</a>
+        <a class="door-link {% if request.url.path == '/challenges' %}active{% endif %}" href="/challenges"><svg class="icon"><use href="#icon-target"/></svg> Challenges</a>
+        <a class="door-link {% if request.url.path == '/letters' %}active{% endif %}" href="/letters"><svg class="icon"><use href="#icon-mail"/></svg> Letters</a>
+        <a class="door-link {% if request.url.path == '/assistant' %}active{% endif %}" href="/assistant"><svg class="icon"><use href="#icon-bot"/></svg> Assistant</a>
+        <a class="door-link {% if request.url.path == '/surprises' %}active{% endif %}" href="/surprises"><svg class="icon"><use href="#icon-gift"/></svg> Surprises</a>
+      </nav>
+      <div class="user-chip">
+        {{ user.name }} <a href="/logout"><svg class="icon"><use href="#icon-logout"/></svg> Log out</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

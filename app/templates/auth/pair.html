@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Pair your home — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Almost there</span>
+    <h1 class="room-title">Share your invite code</h1>
+    <p class="room-sub">Send this to your partner so they can move into the same home.</p>
+  </div>
+  {% if couple %}
+  <div class="card" style="max-width:340px;">
+    <div class="card-title">Invite code</div>
+    <div style="font-family:var(--font-display); font-size:1.8rem; letter-spacing:.08em;">{{ couple.invite_code }}</div>
+  </div>
+  {% else %}
+  <p>Something went wrong setting up your home — try registering again.</p>
+  {% endif %}
+</div>
+{% endblock %}

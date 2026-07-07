@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Assistant — Khushiness{% endblock %}
+{% block content %}
+<div class="room fade-in">
+  <div class="room-header">
+    <span class="room-eyebrow">Room</span>
+    <h1 class="room-title"><svg class="icon"><use href="#icon-bot"/></svg> Assistant</h1>
+    <p class="room-sub">Grounded in your journal, map, and letters — ask it anything about you two.</p>
+  </div>
+
+  <div id="chat-window" class="chat-window">
+    {% if not history %}
+    <div class="empty-state"><svg class="icon"><use href="#icon-bot"/></svg>Say hi — I'll get to know you as you fill Khushiness in.</div>
+    {% endif %}
+    {% for m in history %}
+    <div class="msg {{ m.role }}">{{ m.content }}</div>
+    {% endfor %}
+  </div>
+
+  <form class="chat-form"
+        hx-post="/assistant/message"
+        hx-target="#chat-window"
+        hx-swap="innerHTML"
+        hx-on::after-request="this.reset()">
+    <input id="message" name="message" placeholder="Ask about a memory, or just say hi..." required autocomplete="off">
+    <button class="btn primary" type="submit"><svg class="icon"><use href="#icon-send"/></svg> Send</button>
+  </form>
+</div>
+{% endblock %}
